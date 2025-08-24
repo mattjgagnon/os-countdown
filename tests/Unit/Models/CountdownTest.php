@@ -254,4 +254,56 @@ class CountdownTest extends TestCase
         $this->assertEquals($originalCountdown->getCreatedAt(), $newCountdown->getCreatedAt());
         $this->assertEquals($originalCountdown->getUpdatedAt(), $newCountdown->getUpdatedAt());
     }
+
+    public function testAcceptsValidDateFormat()
+    {
+        $validDate = date('Y-m-d H:i:s', strtotime('+1 day'));
+        $countdown = new Countdown('Valid Date', 'Test with valid format', $validDate);
+        
+        $this->assertEquals($validDate, $countdown->getTargetDate());
+    }
+
+    public function testThrowsExceptionForInvalidDateFormat()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid date format. Expected Y-m-d H:i:s');
+        
+        new Countdown('Invalid Date', 'Test with invalid format', '25-12-2024 10:30:00');
+    }
+
+    public function testThrowsExceptionForDateWithoutTime()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid date format. Expected Y-m-d H:i:s');
+        
+        new Countdown('Date Only', 'Test with date only', '2024-12-25');
+    }
+
+    public function testThrowsExceptionForInvalidDateString()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid date format. Expected Y-m-d H:i:s');
+        
+        new Countdown('Invalid String', 'Test with invalid string', 'not a date');
+    }
+
+    public function testUpdateMethodValidatesDateFormat()
+    {
+        $futureDate = date('Y-m-d H:i:s', strtotime('+1 day'));
+        $countdown = new Countdown('Original', 'Original description', $futureDate);
+        
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid date format. Expected Y-m-d H:i:s');
+        
+        $countdown->update('New Title', 'New Description', 'invalid-date-format');
+    }
+
+    public function testThrowsExceptionForInvalidDateThatPassesRegex()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid date format. Expected Y-m-d H:i:s');
+        
+        // This passes the regex but is an invalid date
+        new Countdown('Invalid Date', 'Test with invalid date', '2024-13-45 25:70:99');
+    }
 }

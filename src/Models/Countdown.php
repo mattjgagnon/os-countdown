@@ -65,11 +65,25 @@ class Countdown
 
     private function validateTargetDate(string $targetDate): void
     {
+        $this->validateDateFormat($targetDate);
+        
         $targetTimestamp = strtotime($targetDate);
         $currentTimestamp = time();
         
         if ($targetTimestamp <= $currentTimestamp) {
             throw new \InvalidArgumentException('Target date must be in the future');
+        }
+    }
+
+    private function validateDateFormat(string $date): void
+    {
+        if (!preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $date)) {
+            throw new \InvalidArgumentException('Invalid date format. Expected Y-m-d H:i:s');
+        }
+        
+        $timestamp = strtotime($date);
+        if ($timestamp === false) {
+            throw new \InvalidArgumentException('Invalid date format. Expected Y-m-d H:i:s');
         }
     }
 
