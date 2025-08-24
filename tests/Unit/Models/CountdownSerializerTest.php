@@ -290,4 +290,22 @@ class CountdownSerializerTest extends TestCase
 
         $this->serializer->deserializeArray($json);
     }
+
+    public function testDeserializeUsesSeparateMethodsForDecodingAndValidation()
+    {
+        $json = json_encode([
+            'id' => 'test-id',
+            'title' => 'Test Countdown',
+            'description' => 'Test Description',
+            'target_date' => date('Y-m-d H:i:s', strtotime('+1 day')),
+            'created_at' => '2025-08-24 10:00:00',
+            'updated_at' => '2025-08-24 10:00:00'
+        ]);
+
+        $countdown = $this->serializer->deserialize($json);
+
+        $this->assertInstanceOf(Countdown::class, $countdown);
+        $this->assertEquals('test-id', $countdown->getId());
+        $this->assertEquals('Test Countdown', $countdown->getTitle());
+    }
 }

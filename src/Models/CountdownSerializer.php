@@ -36,12 +36,33 @@ class CountdownSerializer
 
     public function deserialize(string $json): Countdown
     {
+        $data = $this->decodeJson($json);
+        $this->validateRequiredFields($data);
+        return $this->createCountdownFromData($data);
+    }
+
+    private function decodeJson(string $json): mixed
+    {
         $data = json_decode($json, true);
 
         if (json_last_error() !== JSON_ERROR_NONE) {
             throw new \InvalidArgumentException('Invalid JSON format');
         }
 
+        return $data;
+    }
+
+    private function validateRequiredFields(array $data): void
+    {
+        $missingFields = $this->findMissingRequiredFields($data);
+
+        if (!empty($missingFields)) {
+            throw new \InvalidArgumentException('Missing required fields: ' . implode(', ', $missingFields));
+        }
+    }
+
+    private function findMissingRequiredFields(array $data): array
+    {
         $requiredFields = ['id', 'title', 'target_date', 'created_at', 'updated_at'];
         $missingFields = [];
 
@@ -51,10 +72,11 @@ class CountdownSerializer
             }
         }
 
-        if (!empty($missingFields)) {
-            throw new \InvalidArgumentException('Missing required fields: ' . implode(', ', $missingFields));
-        }
+        return $missingFields;
+    }
 
+    private function createCountdownFromData(array $data): Countdown
+    {
         return new Countdown(
             $data['id'],
             $data['title'],
@@ -67,16 +89,20 @@ class CountdownSerializer
 
     public function deserializeArray(string $json): array
     {
-        $data = json_decode($json, true);
+        $data = $this->decodeJson($json);
+        $this->validateArrayData($data);
+        return $this->deserializeCountdownsFromArray($data);
+    }
 
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new \InvalidArgumentException('Invalid JSON format');
-        }
-
+    private function validateArrayData($data): void
+    {
         if (!is_array($data)) {
             throw new \InvalidArgumentException('Expected array of countdowns');
         }
+    }
 
+    private function deserializeCountdownsFromArray(array $data): array
+    {
         $countdowns = [];
         foreach ($data as $countdownData) {
             $countdowns[] = $this->deserialize(json_encode($countdownData));
