@@ -306,4 +306,79 @@ class CountdownTest extends TestCase
         // This passes the regex but is an invalid date
         new Countdown('Invalid Date', 'Test with invalid date', '2024-13-45 25:70:99');
     }
+
+    public function testCanGetFormattedTimeRemaining()
+    {
+        $futureDate = date('Y-m-d H:i:s', strtotime('+1 day +2 hours +30 minutes'));
+        $countdown = new Countdown('Formatted Event', 'Test formatted display', $futureDate);
+        
+        $formatted = $countdown->getFormattedTimeRemaining();
+        
+        $this->assertIsString($formatted);
+        $this->assertNotEmpty($formatted);
+        $this->assertStringContainsString('day', $formatted);
+        $this->assertStringContainsString('hour', $formatted);
+        $this->assertStringContainsString('minute', $formatted);
+    }
+
+    public function testFormattedTimeShowsOnlyRelevantUnits()
+    {
+        $futureDate = date('Y-m-d H:i:s', strtotime('+30 minutes'));
+        $countdown = new Countdown('Short Event', 'Test short time', $futureDate);
+        
+        $formatted = $countdown->getFormattedTimeRemaining();
+        
+        $this->assertStringNotContainsString('day', $formatted);
+        $this->assertStringNotContainsString('hour', $formatted);
+        $this->assertStringContainsString('minute', $formatted);
+    }
+
+    public function testFormattedTimeHandlesZeroValues()
+    {
+        $futureDate = date('Y-m-d H:i:s', strtotime('+1 minute'));
+        $countdown = new Countdown('One Minute Event', 'Test one minute', $futureDate);
+        
+        $formatted = $countdown->getFormattedTimeRemaining();
+        
+        $this->assertStringNotContainsString('0 day', $formatted);
+        $this->assertStringNotContainsString('0 hour', $formatted);
+        $this->assertStringContainsString('1 minute', $formatted);
+    }
+
+    public function testFormattedTimeHandlesPluralization()
+    {
+        $futureDate = date('Y-m-d H:i:s', strtotime('+2 days +3 hours +5 minutes'));
+        $countdown = new Countdown('Plural Event', 'Test pluralization', $futureDate);
+        
+        $formatted = $countdown->getFormattedTimeRemaining();
+        
+        $this->assertStringContainsString('2 days', $formatted);
+        $this->assertStringContainsString('3 hours', $formatted);
+        $this->assertStringContainsString('5 minutes', $formatted);
+    }
+
+    public function testFormattedTimeShowsSecondsForVeryShortTime()
+    {
+        $futureDate = date('Y-m-d H:i:s', strtotime('+45 seconds'));
+        $countdown = new Countdown('Seconds Event', 'Test seconds display', $futureDate);
+        
+        $formatted = $countdown->getFormattedTimeRemaining();
+        
+        $this->assertStringContainsString('second', $formatted);
+        $this->assertStringNotContainsString('minute', $formatted);
+    }
+
+    public function testFormattedTimeIsCompact()
+    {
+        $futureDate = date('Y-m-d H:i:s', strtotime('+1 day +1 hour +1 minute'));
+        $countdown = new Countdown('Compact Event', 'Test compact format', $futureDate);
+        
+        $formatted = $countdown->getFormattedTimeRemaining();
+        
+        // Should be compact, not showing unnecessary zeros
+        $this->assertStringContainsString('1 day', $formatted);
+        $this->assertStringContainsString('1 hour', $formatted);
+        $this->assertStringContainsString('1 minute', $formatted);
+        $this->assertStringNotContainsString('0', $formatted);
+    }
 }

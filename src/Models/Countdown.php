@@ -106,6 +106,35 @@ class Countdown
         ];
     }
 
+    public function getFormattedTimeRemaining(): string
+    {
+        $timeRemaining = $this->getTimeRemaining();
+        $parts = [];
+        
+        if ($timeRemaining['days'] > 0) {
+            $parts[] = $timeRemaining['days'] . ' ' . $this->pluralize('day', $timeRemaining['days']);
+        }
+        
+        if ($timeRemaining['hours'] > 0) {
+            $parts[] = $timeRemaining['hours'] . ' ' . $this->pluralize('hour', $timeRemaining['hours']);
+        }
+        
+        if ($timeRemaining['minutes'] > 0) {
+            $parts[] = $timeRemaining['minutes'] . ' ' . $this->pluralize('minute', $timeRemaining['minutes']);
+        }
+        
+        if ($timeRemaining['seconds'] > 0 && empty($parts)) {
+            $parts[] = $timeRemaining['seconds'] . ' ' . $this->pluralize('second', $timeRemaining['seconds']);
+        }
+        
+        return implode(', ', $parts);
+    }
+
+    private function pluralize(string $word, int $count): string
+    {
+        return $count === 1 ? $word : $word . 's';
+    }
+
     public function toJson(): string
     {
         $data = [
