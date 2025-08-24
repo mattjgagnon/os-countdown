@@ -25,9 +25,11 @@ class CountdownApiTest extends TestCase
         $app->addBodyParsingMiddleware();
         $app->addErrorMiddleware(true, true, true);
         
-        // Create repository and controller for testing
+        // Create dependencies
         $repository = new JsonCountdownRepository($this->testDataFile);
-        $controller = new \App\Controllers\CountdownController($repository);
+        $validator = new \App\Models\CountdownValidator();
+        $serializer = new \App\Models\CountdownSerializer();
+        $controller = new \App\Controllers\CountdownController($repository, $validator, $serializer);
         
         // Add routes
         $app->group('/api/countdowns', function ($group) use ($controller) {

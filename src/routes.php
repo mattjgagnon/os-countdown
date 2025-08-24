@@ -5,11 +5,13 @@ use App\Repositories\JsonCountdownRepository;
 use Slim\App;
 
 return function (App $app) {
-    // Create repository instance
-    $repository = new JsonCountdownRepository();
-    
-    // Create controller instance
-    $controller = new CountdownController($repository);
+            // Create dependencies
+        $repository = new JsonCountdownRepository();
+        $validator = new \App\Models\CountdownValidator();
+        $serializer = new \App\Models\CountdownSerializer();
+        
+        // Create controller instance
+        $controller = new CountdownController($repository, $validator, $serializer);
     
     // API Routes
     $app->group('/api/countdowns', function ($group) use ($controller) {

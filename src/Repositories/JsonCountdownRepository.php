@@ -3,15 +3,18 @@
 namespace App\Repositories;
 
 use App\Models\Countdown;
+use App\Models\CountdownSerializer;
 
 class JsonCountdownRepository implements CountdownRepository
 {
     private string $dataFile;
     private array $countdowns = [];
+    private CountdownSerializer $serializer;
 
     public function __construct(string $dataFile = 'data/countdowns.json')
     {
         $this->dataFile = $dataFile;
+        $this->serializer = new CountdownSerializer();
         $this->loadData();
     }
 
@@ -50,7 +53,7 @@ class JsonCountdownRepository implements CountdownRepository
             
             if (isset($data['countdowns'])) {
                 foreach ($data['countdowns'] as $countdownData) {
-                    $countdown = Countdown::fromJson(json_encode($countdownData));
+                    $countdown = $this->serializer->deserialize(json_encode($countdownData));
                     $this->countdowns[$countdown->getId()] = $countdown;
                 }
             }
@@ -61,7 +64,7 @@ class JsonCountdownRepository implements CountdownRepository
     {
         $data = ['countdowns' => []];
         foreach ($this->countdowns as $countdown) {
-            $data['countdowns'][] = json_decode($countdown->toJson(), true);
+            $data['countdowns'][] = json_decode($this->serializer->serialize($countdown), true);
         }
         
         $dir = dirname($this->dataFile);

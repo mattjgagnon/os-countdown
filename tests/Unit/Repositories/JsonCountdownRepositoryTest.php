@@ -39,8 +39,8 @@ class JsonCountdownRepositoryTest extends TestCase
 
     public function testCanSaveAndFindAllCountdowns()
     {
-        $countdown1 = new Countdown('Vacation', 'Trip to Hawaii', date('Y-m-d H:i:s', strtotime('+1 day')));
-        $countdown2 = new Countdown('Meeting', 'Team standup', date('Y-m-d H:i:s', strtotime('+2 days')));
+        $countdown1 = new Countdown('id1', 'Vacation', 'Trip to Hawaii', date('Y-m-d H:i:s', strtotime('+1 day')), '2025-08-24 10:00:00', '2025-08-24 10:00:00');
+        $countdown2 = new Countdown('id2', 'Meeting', 'Team standup', date('Y-m-d H:i:s', strtotime('+2 days')), '2025-08-24 10:00:00', '2025-08-24 10:00:00');
         
         $this->repository->save($countdown1);
         $this->repository->save($countdown2);
@@ -54,7 +54,7 @@ class JsonCountdownRepositoryTest extends TestCase
 
     public function testCanFindById()
     {
-        $countdown = new Countdown('Vacation', 'Trip to Hawaii', date('Y-m-d H:i:s', strtotime('+1 day')));
+        $countdown = new Countdown('id1', 'Vacation', 'Trip to Hawaii', date('Y-m-d H:i:s', strtotime('+1 day')), '2025-08-24 10:00:00', '2025-08-24 10:00:00');
         $this->repository->save($countdown);
         
         $found = $this->repository->findById($countdown->getId());
@@ -73,7 +73,7 @@ class JsonCountdownRepositoryTest extends TestCase
 
     public function testCanDeleteCountdown()
     {
-        $countdown = new Countdown('Vacation', 'Trip to Hawaii', date('Y-m-d H:i:s', strtotime('+1 day')));
+        $countdown = new Countdown('id1', 'Vacation', 'Trip to Hawaii', date('Y-m-d H:i:s', strtotime('+1 day')), '2025-08-24 10:00:00', '2025-08-24 10:00:00');
         $this->repository->save($countdown);
         
         $success = $this->repository->delete($countdown->getId());
@@ -96,7 +96,7 @@ class JsonCountdownRepositoryTest extends TestCase
 
     public function testCanUpdateExistingCountdown()
     {
-        $countdown = new Countdown('Original', 'Original Description', date('Y-m-d H:i:s', strtotime('+1 day')));
+        $countdown = new Countdown('id1', 'Original', 'Original Description', date('Y-m-d H:i:s', strtotime('+1 day')), '2025-08-24 10:00:00', '2025-08-24 10:00:00');
         $this->repository->save($countdown);
         
         $countdown->update('Updated', 'Updated Description', date('Y-m-d H:i:s', strtotime('+2 days')));
@@ -171,7 +171,7 @@ class JsonCountdownRepositoryTest extends TestCase
         $testFile = $testDir . '/countdowns.json';
         
         $repository = new JsonCountdownRepository($testFile);
-        $countdown = new Countdown('Test', 'Test Description', date('Y-m-d H:i:s', strtotime('+1 day')));
+        $countdown = new Countdown('id1', 'Test', 'Test Description', date('Y-m-d H:i:s', strtotime('+1 day')), '2025-08-24 10:00:00', '2025-08-24 10:00:00');
         $repository->save($countdown);
         
         $this->assertDirectoryExists($testDir);
@@ -184,7 +184,7 @@ class JsonCountdownRepositoryTest extends TestCase
 
     public function testPreservesCountdownIds()
     {
-        $countdown = new Countdown('Vacation', 'Trip to Hawaii', date('Y-m-d H:i:s', strtotime('+1 day')));
+        $countdown = new Countdown('id1', 'Vacation', 'Trip to Hawaii', date('Y-m-d H:i:s', strtotime('+1 day')), '2025-08-24 10:00:00', '2025-08-24 10:00:00');
         $originalId = $countdown->getId();
         
         $this->repository->save($countdown);
