@@ -37,21 +37,46 @@ class CountdownTimeCalculator
     public function formatTimeRemaining(array $timeRemaining): string
     {
         if ($timeRemaining['total'] <= 0) {
-            return '0s';
+            return $this->formatZeroTime();
         }
 
         if ($timeRemaining['days'] > 0) {
-            return $timeRemaining['days'] . 'd ' . $timeRemaining['hours'] . 'h ' . $timeRemaining['minutes'] . 'm';
+            return $this->formatWithDays($timeRemaining);
         }
 
         if ($timeRemaining['hours'] > 0) {
-            return $timeRemaining['hours'] . 'h ' . $timeRemaining['minutes'] . 'm ' . $timeRemaining['seconds'] . 's';
+            return $this->formatWithHours($timeRemaining);
         }
 
         if ($timeRemaining['minutes'] > 0) {
-            return $timeRemaining['minutes'] . 'm ' . $timeRemaining['seconds'] . 's';
+            return $this->formatWithMinutes($timeRemaining);
         }
 
+        return $this->formatWithSeconds($timeRemaining);
+    }
+
+    private function formatZeroTime(): string
+    {
+        return '0s';
+    }
+
+    private function formatWithDays(array $timeRemaining): string
+    {
+        return $timeRemaining['days'] . 'd ' . $timeRemaining['hours'] . 'h ' . $timeRemaining['minutes'] . 'm';
+    }
+
+    private function formatWithHours(array $timeRemaining): string
+    {
+        return $timeRemaining['hours'] . 'h ' . $timeRemaining['minutes'] . 'm ' . $timeRemaining['seconds'] . 's';
+    }
+
+    private function formatWithMinutes(array $timeRemaining): string
+    {
+        return $timeRemaining['minutes'] . 'm ' . $timeRemaining['seconds'] . 's';
+    }
+
+    private function formatWithSeconds(array $timeRemaining): string
+    {
         return $timeRemaining['seconds'] . 's';
     }
 
