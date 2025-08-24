@@ -27,19 +27,31 @@ class CountdownValidator
     {
         $result = new ValidationResult(true);
 
-        // Validate title
+        $this->validateTitle($data, $result);
+        $this->validateDescription($data, $result);
+        $this->validateTargetDate($data, $result);
+
+        return $result;
+    }
+
+    private function validateTitle(array $data, ValidationResult $result): void
+    {
         if (!isset($data['title']) || trim($data['title']) === '') {
             $result->addError('Title is required');
         } elseif (strlen($data['title']) > 255) {
             $result->addError('Title must be 255 characters or less');
         }
+    }
 
-        // Validate description (optional but check length if provided)
+    private function validateDescription(array $data, ValidationResult $result): void
+    {
         if (isset($data['description']) && strlen($data['description']) > 1000) {
             $result->addError('Description must be 1000 characters or less');
         }
+    }
 
-        // Validate target_date
+    private function validateTargetDate(array $data, ValidationResult $result): void
+    {
         if (!isset($data['target_date'])) {
             $result->addError('Target date is required');
         } elseif (!$this->isValidDateFormat($data['target_date'])) {
@@ -47,7 +59,5 @@ class CountdownValidator
         } elseif (!$this->isFutureDate($data['target_date'])) {
             $result->addError('Target date must be in the future');
         }
-
-        return $result;
     }
 }
