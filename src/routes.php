@@ -29,11 +29,10 @@ return function (App $app) {
         $group->delete('/{id}', [$controller, 'delete']);
     });
     
-    // Web Routes (for future HTML interface)
+    // Web Routes
     $app->get('/', function ($request, $response) {
-        $response->getBody()->write('<h1>OS Countdown App</h1>');
-        $response->getBody()->write('<p>API is running! 🚀</p>');
-        $response->getBody()->write('<p>Try <a href="/api/countdowns">/api/countdowns</a> to see all countdowns.</p>');
-        return $response;
+        $html = file_get_contents(__DIR__ . '/../public/index.html');
+        $response->getBody()->write($html);
+        return $response->withHeader('Content-Type', 'text/html');
     });
 };
