@@ -30,3 +30,7 @@ Thumbs.db
 
 # Composer
 composer.lock
+
+# Testing
+.phpunit.cache/code-coverage/
+coverage/

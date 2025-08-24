@@ -1,1 +1,1 @@
-{"version":2,"defects":[],"times":{"Tests\\Unit\\ExampleTest::testBasicTest":0.005,"Tests\\Unit\\ExampleTest::testPhpVersion":0.002}}
+{"version":2,"defects":[],"times":{"Tests\\Unit\\ExampleTest::testBasicTest":0.007,"Tests\\Unit\\ExampleTest::testPhpVersion":0.003,"Tests\\Unit\\ExampleTest::testExampleClass":0.026,"Tests\\Unit\\ExampleTest::testAddMethod":0.001}}
