@@ -8,6 +8,8 @@ class Countdown
     private string $title;
     private string $description;
     private string $targetDate;
+    private string $createdAt;
+    private string $updatedAt;
 
     public function __construct(string $title, string $description, string $targetDate)
     {
@@ -17,6 +19,8 @@ class Countdown
         $this->title = $title;
         $this->description = $description;
         $this->targetDate = $targetDate;
+        $this->createdAt = date('Y-m-d H:i:s');
+        $this->updatedAt = date('Y-m-d H:i:s');
     }
 
     public function getTitle(): string
@@ -37,6 +41,26 @@ class Countdown
     public function getId(): string
     {
         return $this->id;
+    }
+
+    public function getCreatedAt(): string
+    {
+        return $this->createdAt;
+    }
+
+    public function getUpdatedAt(): string
+    {
+        return $this->updatedAt;
+    }
+
+    public function update(string $title, string $description, string $targetDate): void
+    {
+        $this->validateTargetDate($targetDate);
+        
+        $this->title = $title;
+        $this->description = $description;
+        $this->targetDate = $targetDate;
+        $this->updatedAt = date('Y-m-d H:i:s');
     }
 
     private function validateTargetDate(string $targetDate): void
@@ -66,5 +90,49 @@ class Countdown
             'minutes' => $minutes,
             'seconds' => $seconds
         ];
+    }
+
+    public function toJson(): string
+    {
+        $data = [
+            'id' => $this->id,
+            'title' => $this->title,
+            'description' => $this->description,
+            'target_date' => $this->targetDate,
+            'created_at' => $this->createdAt,
+            'updated_at' => $this->updatedAt
+        ];
+        
+        return json_encode($data);
+    }
+
+    public static function fromJson(string $json): self
+    {
+        $data = json_decode($json, true);
+        
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            throw new \InvalidArgumentException('Invalid JSON format');
+        }
+        
+        if (!isset($data['title'], $data['description'], $data['target_date'])) {
+            throw new \InvalidArgumentException('Missing required fields');
+        }
+        
+        $countdown = new self($data['title'], $data['description'], $data['target_date']);
+        
+        // Set the ID if it exists, otherwise keep the generated one
+        if (isset($data['id'])) {
+            $countdown->id = $data['id'];
+        }
+        
+        // Set timestamps if they exist, otherwise keep the generated ones
+        if (isset($data['created_at'])) {
+            $countdown->createdAt = $data['created_at'];
+        }
+        if (isset($data['updated_at'])) {
+            $countdown->updatedAt = $data['updated_at'];
+        }
+        
+        return $countdown;
     }
 }

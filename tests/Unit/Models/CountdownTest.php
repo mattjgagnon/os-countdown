@@ -121,4 +121,137 @@ class CountdownTest extends TestCase
         $this->assertGreaterThanOrEqual(0, $timeRemaining['minutes']);
         $this->assertGreaterThanOrEqual(0, $timeRemaining['seconds']);
     }
+
+    public function testCanConvertToJson()
+    {
+        $futureDate = date('Y-m-d H:i:s', strtotime('+1 day'));
+        $countdown = new Countdown('Vacation', 'Trip to Hawaii', $futureDate);
+        
+        $json = $countdown->toJson();
+        
+        $this->assertIsString($json);
+        $this->assertJson($json);
+        
+        $data = json_decode($json, true);
+        $this->assertIsArray($data);
+        $this->assertArrayHasKey('id', $data);
+        $this->assertArrayHasKey('title', $data);
+        $this->assertArrayHasKey('description', $data);
+        $this->assertArrayHasKey('target_date', $data);
+    }
+
+    public function testJsonContainsCorrectData()
+    {
+        $futureDate = date('Y-m-d H:i:s', strtotime('+1 day'));
+        $countdown = new Countdown('Vacation', 'Trip to Hawaii', $futureDate);
+        
+        $json = $countdown->toJson();
+        $data = json_decode($json, true);
+        
+        $this->assertEquals($countdown->getId(), $data['id']);
+        $this->assertEquals($countdown->getTitle(), $data['title']);
+        $this->assertEquals($countdown->getDescription(), $data['description']);
+        $this->assertEquals($countdown->getTargetDate(), $data['target_date']);
+    }
+
+    public function testCanCreateFromJson()
+    {
+        $futureDate = date('Y-m-d H:i:s', strtotime('+1 day'));
+        $originalCountdown = new Countdown('Vacation', 'Trip to Hawaii', $futureDate);
+        
+        $json = $originalCountdown->toJson();
+        $newCountdown = Countdown::fromJson($json);
+        
+        $this->assertEquals($originalCountdown->getId(), $newCountdown->getId());
+        $this->assertEquals($originalCountdown->getTitle(), $newCountdown->getTitle());
+        $this->assertEquals($originalCountdown->getDescription(), $newCountdown->getDescription());
+        $this->assertEquals($originalCountdown->getTargetDate(), $newCountdown->getTargetDate());
+    }
+
+    public function testThrowsExceptionForInvalidJson()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid JSON format');
+        
+        Countdown::fromJson('invalid json');
+    }
+
+    public function testThrowsExceptionForMissingRequiredFields()
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Missing required fields');
+        
+        $incompleteJson = json_encode(['id' => 'test-id']);
+        Countdown::fromJson($incompleteJson);
+    }
+
+    public function testCountdownHasCreatedTimestamp()
+    {
+        $futureDate = date('Y-m-d H:i:s', strtotime('+1 day'));
+        $countdown = new Countdown('Vacation', 'Trip to Hawaii', $futureDate);
+        
+        $this->assertNotEmpty($countdown->getCreatedAt());
+        $this->assertIsString($countdown->getCreatedAt());
+        $this->assertGreaterThan(0, strtotime($countdown->getCreatedAt()));
+    }
+
+    public function testCountdownHasUpdatedTimestamp()
+    {
+        $futureDate = date('Y-m-d H:i:s', strtotime('+1 day'));
+        $countdown = new Countdown('Vacation', 'Trip to Hawaii', $futureDate);
+        
+        $this->assertNotEmpty($countdown->getUpdatedAt());
+        $this->assertIsString($countdown->getUpdatedAt());
+        $this->assertGreaterThan(0, strtotime($countdown->getUpdatedAt()));
+    }
+
+    public function testCreatedAndUpdatedTimestampsAreInitiallyEqual()
+    {
+        $futureDate = date('Y-m-d H:i:s', strtotime('+1 day'));
+        $countdown = new Countdown('Vacation', 'Trip to Hawaii', $futureDate);
+        
+        $this->assertEquals($countdown->getCreatedAt(), $countdown->getUpdatedAt());
+    }
+
+    public function testCanUpdateCountdownAndTrackTimestamp()
+    {
+        $futureDate = date('Y-m-d H:i:s', strtotime('+1 day'));
+        $countdown = new Countdown('Vacation', 'Trip to Hawaii', $futureDate);
+        
+        $originalUpdatedAt = $countdown->getUpdatedAt();
+        sleep(1); // Ensure time difference
+        
+        $countdown->update('New Title', 'New Description', $futureDate);
+        
+        $this->assertEquals('New Title', $countdown->getTitle());
+        $this->assertEquals('New Description', $countdown->getDescription());
+        $this->assertNotEquals($originalUpdatedAt, $countdown->getUpdatedAt());
+        $this->assertEquals($originalUpdatedAt, $countdown->getCreatedAt()); // Should remain unchanged
+    }
+
+    public function testTimestampsAreIncludedInJson()
+    {
+        $futureDate = date('Y-m-d H:i:s', strtotime('+1 day'));
+        $countdown = new Countdown('Vacation', 'Trip to Hawaii', $futureDate);
+        
+        $json = $countdown->toJson();
+        $data = json_decode($json, true);
+        
+        $this->assertArrayHasKey('created_at', $data);
+        $this->assertArrayHasKey('updated_at', $data);
+        $this->assertEquals($countdown->getCreatedAt(), $data['created_at']);
+        $this->assertEquals($countdown->getUpdatedAt(), $data['updated_at']);
+    }
+
+    public function testCanCreateFromJsonWithTimestamps()
+    {
+        $futureDate = date('Y-m-d H:i:s', strtotime('+1 day'));
+        $originalCountdown = new Countdown('Vacation', 'Trip to Hawaii', $futureDate);
+        
+        $json = $originalCountdown->toJson();
+        $newCountdown = Countdown::fromJson($json);
+        
+        $this->assertEquals($originalCountdown->getCreatedAt(), $newCountdown->getCreatedAt());
+        $this->assertEquals($originalCountdown->getUpdatedAt(), $newCountdown->getUpdatedAt());
+    }
 }
