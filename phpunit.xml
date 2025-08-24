@@ -24,6 +24,8 @@
         <exclude>
             <directory>vendor</directory>
             <directory>tests</directory>
+            <directory>public</directory>
+            <directory>docker</directory>
         </exclude>
         <report>
             <html outputDirectory="coverage"/>

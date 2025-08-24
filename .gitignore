@@ -34,3 +34,4 @@ composer.lock
 # Testing
 .phpunit.cache/code-coverage/
 coverage/
+.phpunit.cache/test-results

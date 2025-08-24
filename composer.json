@@ -23,8 +23,11 @@
         }
     },
     "scripts": {
-        "test": "phpunit",
-        "test-coverage": "phpunit --coverage-html coverage"
+        "test": "phpunit --coverage-text",
+        "test-html": "phpunit --coverage-html coverage",
+        "test-unit": "phpunit tests/Unit --coverage-text",
+        "test-integration": "phpunit tests/Integration --coverage-text",
+        "test-feature": "phpunit tests/Feature --coverage-text"
     },
     "config": {
         "optimize-autoloader": true,
